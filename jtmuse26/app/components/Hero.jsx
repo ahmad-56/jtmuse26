@@ -4,7 +4,7 @@ import Button from "./Button";
 import Navbar from "./Navbar";
 import CountDown from "./CountDown";
 
-const Hero = () => {
+const Hero = ({ logoRef }) => {
   const navigate = useNavigate();
 
   return (
@@ -52,6 +52,7 @@ const Hero = () => {
             }}
           >
             <img
+              ref={logoRef}
               src="/assets/images/logo.png"
               alt="Logo"
               className="h-auto max-h-[40vh] w-auto object-contain sm:max-h-[300px]"

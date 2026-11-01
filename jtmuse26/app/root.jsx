@@ -9,6 +9,7 @@ import {
 
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { IntroSession } from "@/components/IntroScreen";
 import "./app.css";
 import { useLocation } from "react-router";
 import { useEffect, useRef, useState } from "react";
@@ -196,7 +197,12 @@ export function Layout({ children }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  const introSeen = useRef(false);
+  return (
+    <IntroSession.Provider value={introSeen}>
+      <Outlet />
+    </IntroSession.Provider>
+  );
 }
 
 export function ErrorBoundary({ error }) {

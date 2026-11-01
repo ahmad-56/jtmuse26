@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router";
 import subCategoryData from "@/subCategoryData";
 
 export async function loader({ params }) {}
@@ -54,12 +55,12 @@ function SubCategory({ params }) {
     >
       <div className="absolute inset-0 -z-10 border border-white/20 bg-gradient-to-br from-[#232323]/40 to-[#181818]/40 backdrop-blur" />
       
-       <a
-        href="/#categories"
+       <Link
+        to="/#categories"
         className="absolute lg:left-28 top-24 z-50 font-nexa-regular text-sm text-[#fff2d6]/70 transition-colors duration-200 hover:text-brand-gold sm:left-8"
       >
         ← Back To Categories
-      </a>
+      </Link>
       
       <div className="h-20" />
       <h1

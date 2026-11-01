@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router";
 const btnDetails = [
   {
     href: "/category/Arts",
@@ -69,8 +70,8 @@ function Categories() {
       >
         {btnDetails.map((btn, index) => (
           <div key={index} className="flex flex-col items-center w-full">
-            <a
-              href={btn.href}
+            <Link
+              to={btn.href}
               className="group category-glass-card inline-flex justify-center items-center z-10 relative text-white cursor-pointer min-w-[120px] max-w-[180px] w-[40vw] h-[40vw] min-h-[120px] max-h-[180px] md:min-w-[160px] md:max-w-[220px] md:min-h-[160px] md:max-h-[220px] rounded-[28px] overflow-hidden"
             >
               <span
@@ -86,7 +87,7 @@ function Categories() {
                 src={btn.imgSrc}
                 alt={btn.label}
               />
-            </a>
+            </Link>
             <span className="mt-4 text-lg md:text-xl font-nexa-regular text-brand-gold drop-shadow-md tracking-wide text-center select-none">
               {btn.label}
             </span>
