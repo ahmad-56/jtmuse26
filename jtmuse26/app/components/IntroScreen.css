@@ -21,6 +21,15 @@ html {
   background: transparent;
 }
 
+.muse-intro:not([open]) {
+  display: none;
+}
+
+.muse-intro[open][data-ready] {
+  animation: muse-intro-out var(--intro-fade-duration) ease-in-out
+    calc(var(--intro-delay) + var(--intro-duration)) both;
+}
+
 .muse-intro::before {
   content: "";
   position: absolute;
@@ -76,10 +85,17 @@ html {
   color: #c3b495;
 }
 
+.muse-intro-credit span {
+  font-family: inherit;
+  font-weight: inherit;
+}
+
 .muse-intro-credit img {
+  display: block;
   width: clamp(24px, 4vw, 32px);
   height: clamp(24px, 4vw, 32px);
-  border-radius: 5px;
+  flex-shrink: 0;
+  border-radius: 22%;
 }
 
 .muse-intro-track {
@@ -97,11 +113,7 @@ html {
   height: 100%;
   background: linear-gradient(90deg, #f6db87, #d99a35);
   transform-origin: left;
-  animation: muse-intro-progress 1800ms linear 400ms both;
-}
-
-.muse-intro[data-leaving] {
-  animation: muse-intro-out 800ms ease-in-out both;
+  animation: muse-intro-progress var(--intro-duration) linear var(--intro-delay) both;
 }
 
 @keyframes muse-intro-in {

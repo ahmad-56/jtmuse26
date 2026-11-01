@@ -3,19 +3,37 @@ import "./IntroScreen.css";
 
 export const IntroSession = createContext(null);
 
-export default function IntroScreen({ logoRef, onComplete }) {
+const INTRO_DELAY = 400;
+const INTRO_DURATION = 1800;
+const FADE_DURATION = 800;
+
+export default function IntroScreen({
+  logoRef,
+  onComplete,
+  eventLogo,
+  eventName,
+  presenterLogo,
+  presenterName,
+}) {
   const dialogRef = useRef(null);
   const [position, setPosition] = useState(null);
   const [creditAbove, setCreditAbove] = useState(false);
-  const [leaving, setLeaving] = useState(false);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
+    if (!dialog || typeof dialog.showModal !== "function") {
+      onComplete();
+      return;
+    }
     const logo = logoRef.current;
     const root = document.documentElement;
     const body = document.body;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const previousOverflow = [root.style.overflow, body.style.overflow];
+    const previousGutter = root.style.scrollbarGutter;
+    const previousPadding = root.style.paddingRight;
+    const gutterWidth = window.innerWidth - root.clientWidth;
+    const rootPadding = parseFloat(getComputedStyle(root).paddingRight) || 0;
     const previousFocus = document.activeElement;
     let disposed = false;
     let finished = false;
@@ -45,12 +63,23 @@ export default function IntroScreen({ logoRef, onComplete }) {
       }
     };
 
+    const keepAtTop = () => {
+      if (window.scrollX || window.scrollY) {
+        window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+      }
+      alignLogo();
+    };
+
     const onAnimationEnd = (event) => {
       if (event.target === dialog && event.animationName === "muse-intro-out") {
         finish();
-      } else if (event.animationName === "muse-intro-progress") {
+      }
+    };
+
+    const onAnimationStart = (event) => {
+      if (event.target === dialog && event.animationName === "muse-intro-out") {
         finishHeroLogo();
-        setLeaving(true);
+        dialog.dataset.leaving = "true";
       }
     };
 
@@ -59,10 +88,14 @@ export default function IntroScreen({ logoRef, onComplete }) {
       if (motion.matches) reducedTimer = window.setTimeout(finish, 800);
     };
 
+    // Keep the page's content width while letting the modal cover the gutter.
+    root.style.paddingRight = `${rootPadding + gutterWidth}px`;
+    root.style.scrollbarGutter = "auto";
     root.style.overflow = "hidden";
     body.style.overflow = "hidden";
+    window.addEventListener("scroll", keepAtTop, { passive: true });
     dialog.showModal();
-    alignLogo();
+    keepAtTop();
     const observer = new ResizeObserver(alignLogo);
     if (logo) observer.observe(logo);
     const hero = logo?.closest("#hero-section");
@@ -72,6 +105,7 @@ export default function IntroScreen({ logoRef, onComplete }) {
     window.visualViewport?.addEventListener("resize", alignLogo);
     document.fonts.ready.then(alignLogo);
     dialog.addEventListener("animationend", onAnimationEnd);
+    dialog.addEventListener("animationstart", onAnimationStart);
     motion.addEventListener("change", updateMotion);
     updateMotion();
     const fallbackTimer = window.setTimeout(finish, 4000);
@@ -83,12 +117,16 @@ export default function IntroScreen({ logoRef, onComplete }) {
       observer.disconnect();
       logo?.removeEventListener("load", alignLogo);
       window.removeEventListener("resize", alignLogo);
+      window.removeEventListener("scroll", keepAtTop);
       window.visualViewport?.removeEventListener("resize", alignLogo);
       dialog.removeEventListener("animationend", onAnimationEnd);
+      dialog.removeEventListener("animationstart", onAnimationStart);
       motion.removeEventListener("change", updateMotion);
       if (dialog.open) dialog.close();
       root.style.overflow = previousOverflow[0];
       body.style.overflow = previousOverflow[1];
+      root.style.scrollbarGutter = previousGutter;
+      root.style.paddingRight = previousPadding;
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
         previousFocus.focus({ preventScroll: true });
       }
@@ -99,14 +137,19 @@ export default function IntroScreen({ logoRef, onComplete }) {
     <dialog
       ref={dialogRef}
       className="muse-intro"
-      data-leaving={leaving || undefined}
-      aria-label="Welcome to JT Muse, presented by LGS JT IT Society"
+      data-ready={position ? "true" : undefined}
+      aria-label={`${eventName}, presented by ${presenterName}`}
+      style={{
+        "--intro-delay": `${INTRO_DELAY}ms`,
+        "--intro-duration": `${INTRO_DURATION}ms`,
+        "--intro-fade-duration": `${FADE_DURATION}ms`,
+      }}
       onCancel={(event) => event.preventDefault()}
     >
       {position && (
         <>
           <div className="muse-intro-logo" style={position}>
-            <img src="/assets/images/logo.png" alt="JT Muse" fetchPriority="high" />
+            <img src={eventLogo} alt={eventName} loading="eager" fetchPriority="high" />
           </div>
           <div
             className="muse-intro-caption"
@@ -118,8 +161,8 @@ export default function IntroScreen({ logoRef, onComplete }) {
           >
             <div className="muse-intro-credit">
               <span className="muse-intro-presented">Presented by</span>
-              <img src="/assets/images/it-society-logo.jpg" alt="" width="32" height="32" />
-              <span>LGS JT IT Society</span>
+              <img src={presenterLogo} alt="" width="32" height="32" />
+              <span>{presenterName}</span>
             </div>
             <div className="muse-intro-track" aria-hidden="true">
               <span />

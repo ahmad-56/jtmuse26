@@ -50,7 +50,16 @@ export default function Home() {
         </section>
         */}
       </div>
-      {showIntro && <IntroScreen logoRef={logoRef} onComplete={closeIntro} />}
+      {showIntro && (
+        <IntroScreen
+          logoRef={logoRef}
+          onComplete={closeIntro}
+          eventLogo="/assets/images/logo.png"
+          eventName="JT Muse"
+          presenterLogo="/assets/images/it-society-logo.jpg"
+          presenterName="LGS JT IT Society"
+        />
+      )}
     </>
   );
 }
